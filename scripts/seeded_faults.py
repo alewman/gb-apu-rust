@@ -19,10 +19,12 @@ A fault is caught when any rung fails; the table says which ones did.
 from __future__ import annotations
 
 import argparse
+import os
 import queue
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -98,6 +100,15 @@ def judge(
     (copy / "src" / file).write_text(text.replace(old, new))
     target = targets.get()
     try:
+        # The target directories are shared between copies and cargo judges freshness by
+        # modification time. Copying with fresh times is not enough: a copy made before it got
+        # its target can still be older than the build another copy left there. So every file is
+        # stamped now, while this copy holds the target alone (sn76489-rust's and ym2612-rust's
+        # pattern; methodology, "a gate that cannot fail").
+        now = time.time()
+        for path in copy.rglob("*"):
+            if path.is_file() and path.relative_to(copy).parts[0] != "traces":
+                os.utime(path, (now, now))
         env = {"CARGO_TARGET_DIR": str(target)}
         build = run(["cargo", "build", "--release", "-q", "--tests", "--examples"], copy, env)
         if build.returncode:
