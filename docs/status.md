@@ -1,26 +1,43 @@
 # Status
 
-2026-11-12. **The ladder passes: all four rungs.** gameboy-rust uses this crate.
+2026-12-02. **The ladder passes: all four rungs, every seeded fault.** gameboy-rust uses this
+crate.
 
-Reference: gb-apu-python `b8cab61eb5392f0024dc3acc565c802e3b168258` (DMG, CGB and AGB rows,
-odd-T hold in `run()`). The ladder was run at `0c2c240` on Linux x86_64, rustc 1.93.1, the
-reference on PyPy 7.3.20.
+Reference: gb-apu-python `a98fb948197451c3abcfdb0e4bebf756c0081482` (`scripts/fetch_gbapupython.sh`):
+`e5aeb5f` (the tree that was `b8cab61` before gb-apu-python's history rewrite of 2026-11-21: DMG,
+CGB and AGB rows, odd-T hold in `run()`) plus the AGB row's clean-room rewrite (`agb.py`; merged
+into gb-apu-python main as `98d785a`). `b8cab61` is no longer on any branch of gb-apu-python; it
+is named below only as history. The ladder was run on 2026-12-02 at `bdf9acb`'s sources with the
+fault script of `755c9f8`, on Linux x86_64, rustc 1.93.1, the reference on PyPy, CPUs 24-31
+(`nice taskset -c 24-31`), logs in `external/gate-2026-12-02/` (not committed).
 
-| Rung | What | Result | Command |
+| Rung | What | Result (2026-12-02) | Command |
 | --- | --- | --- | --- |
-| 1 | Every test in gb-apu-python's `tests/test_apu.py`, transcribed (`tests/apu.rs`; parametrized cases folded into loops) | 20 of 20 test functions pass (Python's 24 cases) | `scripts/rung1.sh` |
-| 2 | Register-stream lockstep: 192 seeded scripts (64 per row), random and scripted writes, reads, ticks, `run()` by odd amounts, sequencer edges from a modelled DIV, power cycles, CGB double speed; both cores' traces (every read, PCM read, the outputs a host reads, `capture_state()`, every sample) compared byte for byte | 192 of 192 identical: 401,476 reads, 10,840,728 sample values, 720,993 trace lines, 112.8 s of APU time. Also seed 2 (96 scripts, 6,000 steps): 96 of 96, 483,931 reads, 12,466,164 samples | `scripts/rung2.sh [count] [seed] [steps]` |
+| 1 | Every test in gb-apu-python's `tests/test_apu.py`, transcribed (`tests/apu.rs`; parametrized cases folded into loops) | 21 of 21 test functions pass | `scripts/rung1.sh` |
+| 2 | Register-stream lockstep: 192 seeded scripts (64 per row), random and scripted writes, reads, ticks, `run()` by odd amounts, sequencer edges from a modelled DIV, power cycles, CGB double speed; both cores' traces (every read, PCM read, the outputs a host reads, `capture_state()`, every sample) compared byte for byte | 192 of 192 identical: 401,476 reads, 10,840,728 sample values, 720,993 trace lines (the reference's traces regenerated from `a98fb94`; the old ones moved to `external/old/lockstep-2026-11-25`) | `scripts/rung2.sh [count] [seed] [steps]` |
 | 3 | The 94 board streams (`tests/streams/`, the reference's at the pin, checked by the script) replayed: every read, PCM read and post-step output as the board saw them, and the samples' SHA-256 | 94 of 94 identical | `scripts/rung3.sh` |
-| 4 | The 30 seeded faults of gb-apu-python's `scripts/mutation.py`, the same rules broken in `src/lib.rs` (`scripts/seeded_faults.py`) | 30 of 30 caught. Rung 2 alone catches all 30; rung 3 catches 19 (not the 9 AGB faults, the 7-bit taps or the odd-T hold, which the board streams never exercise); rung 1 catches 16 | `scripts/rung4.sh` |
+| 4 | The 31 seeded faults of gb-apu-python's `scripts/mutation.py` (the AGB ten from `a98fb94`), the same rules broken in `src/lib.rs` and `src/agb.rs` (`scripts/seeded_faults.py`) | **31 of 31 caught**, no equivalent mutant. Rung 2 alone catches all 31; rung 3 catches 19 (not the ten AGB faults, the 7-bit taps or the odd-T hold, which the board streams never exercise); rung 1 catches 18 | `scripts/rung4.sh` (`JOBS=4`) |
 
 `cargo test --release` is rungs 1 and 3 and needs nothing else; CI runs it with `cargo fmt
 --check` and `cargo clippy -D warnings`. Rungs 2 and 4 need the reference:
 `scripts/fetch_gbapupython.sh` clones it at the pin into `external/` (PyPy is used when found;
 `PYTHON=` overrides, `JOBS=` sets the parallelism, default 8).
 
-Re-checked at `0c2c240` (2026-11-12, docs-only changes since): `cargo test --release` 20 + 1
-pass, `cargo fmt --check` and `cargo clippy --release --all-targets -- -D warnings` (clippy
-0.1.99) clean, `scripts/rung2.sh 24` 72 of 72 identical.
+Also on 2026-12-02: `cargo test --release --features serde` 22 + 2 pass; `cargo fmt --check`
+clean; clippy from the rustup stable toolchain (0.1.99, rustc 1.99.1; run it with that
+toolchain's `bin/` first on `PATH` and `RUSTC` set, or the machine's rustc 1.93.1 builds the
+dependencies) `--release --all-targets [--features serde] -- -D warnings` clean.
+
+**Seeded faults get fresh file times once they hold a target** (`755c9f8`). Each fault's copy
+shares one of `JOBS` cargo target directories; the copies were made with fresh times
+(`cd8cb90`), but a copy then waited for a target, and another copy's build there could be newer
+than its files, so cargo could reuse that build. The script now stamps every file of a copy after
+it takes its target (sn76489-rust's and ym2612-rust's pattern). The rerun's counts equal the
+2026-11-12 run's on the twenty faults the AGB rewrite did not touch, except "wave period at
+1 MHz": now caught by rung 1 too and different on all 192 scripts (on 2026-11-12: rungs 2 and 3,
+128 different). The 2026-11-25 eleven-fault run kept no per-fault log, so when this changed is not
+recorded; the AGB row's rewrite (its scripts and tests now reach the wave period) is the likely
+cause, not checked.
 
 ## The AGB row's clean-room rewrite (2026-11-25, branch `cleanroom-agb-wave`)
 
@@ -34,9 +51,9 @@ eleven faults the rewrite touches (`scripts/seeded_faults.py --jobs 1 AGB "wave 
 11 caught (the ten AGB ones by rungs 1 and 2, 128 of 192 scripts identical, i.e. every AGB script
 differs); the other twenty were not rerun.
 
-## gb-apu-python f0a7f48 and b8cab61
+## gb-apu-python f0a7f48 and b8cab61 (history: checked 2026-11-12)
 
-gameboy-python pins gb-apu-python `f0a7f48`; this crate transcribes `b8cab61`. The two differ
+gameboy-python pins gb-apu-python `f0a7f48` (`d4393c6` since the history rewrite); this crate transcribed `b8cab61`, now `a98fb94`, whose DMG and CGB rows are `b8cab61`'s. The two differ
 only by the AGB row and the odd-T hold, which a board ticking even T never reaches. Checked
 against `git diff f0a7f48 b8cab61 -- src`: **true**. The other changes are
 refactors with the same results on the DMG and CGB rows: `READ_MASKS` is chosen per row (the DMG

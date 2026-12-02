@@ -2,7 +2,8 @@
 
 The Game Boy APU (the two pulse channels, the wave channel, the noise channel, the frame
 sequencer and a mixer) for the DMG, the CGB and the Game Boy Advance's four Game Boy channels,
-transcribed from [gb-apu-python](https://github.com/alewman/gb-apu-python) at `b8cab61` and
+transcribed from [gb-apu-python](https://github.com/alewman/gb-apu-python) at `a98fb94` (the AGB row
+rewritten clean-room; the DMG and CGB rows as before) and
 proven equivalent to it: the same register reads at the same T and the same output stream, for
 every row. It is the sound unit of [gameboy-rust](https://github.com/alewman/gameboy-rust).
 
@@ -37,14 +38,15 @@ snapshot.
 
 ## Status
 
-All four rungs pass. Results and exact commands: [docs/status.md](docs/status.md).
+All four rungs pass (rerun in full 2026-12-02). Results and exact commands:
+[docs/status.md](docs/status.md).
 
 | Rung | What | Result |
 | --- | --- | --- |
-| 1 | gb-apu-python's seam tests, transcribed | 21 of 21 (2026-11-25) |
+| 1 | gb-apu-python's seam tests, transcribed | 21 of 21 |
 | 2 | Register-stream lockstep, 192 seeded scripts over the three rows, every read, output and sample | 192 of 192 identical |
 | 3 | The 94 board streams recorded from gameboy-python | 94 of 94 identical |
-| 4 | gb-apu-python's seeded faults, broken the same way here | 30 of 30 caught (2026-11-12); after the AGB row's clean-room rewrite (2026-11-25) its ten new faults and the wave-period one: 11 of 11 |
+| 4 | gb-apu-python's seeded faults, broken the same way here | 31 of 31 caught (2026-12-02, the AGB ten included) |
 
 ```text
 cargo test --release           # rungs 1 and 3; needs nothing else (CI runs it with fmt and clippy)
