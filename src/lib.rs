@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The CGB-family timing in this file (the Envelope and its NRx2 write glitches, the pulse
 // channels in 2 MHz ticks with lf_div, the CGB sweep calculation, the CGB noise counter and the
 // NR43 clock-select glitch) comes, through gb-apu-python, from SameBoy's Core/apu.c (as checked

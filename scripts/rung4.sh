@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 4: the 31 seeded faults of gb-apu-python's scripts/mutation.py (the AGB ten at a98fb94), in this core
 # (scripts/seeded_faults.py): each must fail rung 1, 2 or 3. Writes rung 2's reference traces
 # first if they are not there.

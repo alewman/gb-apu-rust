@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 1: every test in gb-apu-python's tests/test_apu.py, transcribed (tests/apu.rs).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Run lockstep scripts (scripts/lockstep_gen.py) on gb-apu-python and print the trace that
 examples/gb-apu-trace.rs prints for this core.
 

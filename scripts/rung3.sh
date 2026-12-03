@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 3: the 94 board streams (gb-apu-python's tests/streams, recorded from gameboy-python by
 # its scripts/export_board_streams.py) replayed on this core: every read, PCM read and step's
 # outputs as the board saw them, and the samples' SHA-256 (tests/board_streams.rs). When the

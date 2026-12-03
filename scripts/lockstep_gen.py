@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Write register-stream lockstep scripts (rung 2): random and scripted write/read/tick sequences
 for the three rows, which both cores run (scripts/lockstep_ref.py, examples/gb-apu-trace.rs).
 

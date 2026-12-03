@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Sourced by the rung scripts: the reference and its interpreter.
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 REF=${GB_APU_PYTHON:-"$ROOT/external/gb-apu-python"}

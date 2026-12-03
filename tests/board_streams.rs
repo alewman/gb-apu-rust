@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Rung 3: replay the calls gameboy-python's board made into its APU while it passed (or failed)
 //! the APU's test ROMs (gb-apu-python's `scripts/export_board_streams.py`; the 94 streams are
 //! copied from gb-apu-python's `tests/streams/` at b8cab61). Every read, every PCM read and the

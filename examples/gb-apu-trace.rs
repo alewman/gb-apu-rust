@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Run lockstep scripts (scripts/lockstep_gen.py) on this core and print the trace that
 //! scripts/lockstep_ref.py prints for gb-apu-python (rung 2).
 //!

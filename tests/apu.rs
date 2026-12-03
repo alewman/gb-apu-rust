@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! The APU on its own: the host seams (clock, sequencer, registers, outputs, state) and the model
 //! rows. gb-apu-python's `tests/test_apu.py` at b8cab61 (the AGB tests at a98fb94), test for test. The behaviour against
 //! hardware is judged through the board's streams (board_streams.rs).

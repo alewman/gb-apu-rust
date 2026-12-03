@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # The reference, gb-apu-python, at the pin, into external/gb-apu-python. It imports nothing, so
 # no venv: the scripts run it with PYTHONPATH. PyPy is used when found (several times faster).
 # Usage: scripts/fetch_gbapupython.sh [source repo, default ../gb-apu-python or the GitHub remote]

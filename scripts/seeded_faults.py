@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """A gate that cannot fail proves nothing: break this core one rule at a time and check that the
 ladder catches every break.
 
